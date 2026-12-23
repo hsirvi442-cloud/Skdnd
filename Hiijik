@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Machinery Account Depreciation Calculator</title>
+<style>
+:root {
+  --primary:#1765dc;
+  --dark:#0f172a;
+  --muted:#64748b;
+  --border:#d7e2f0;
+  --bg:#f3f7fd;
+  --green:#15803d;
+  --red:#dc2626;
+}
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  font-family:Arial, sans-serif;
+}
+body {
+  background:var(--bg);
+  color:var(--dark);
+  padding:18px;
+}
+.container {
+  max-width:1450px;
+  margin:auto;
+}
+header {
+  background:white;
+  border:1px solid var(--border);
+  border-bottom:4px solid var(--primary);
+  border-radius:12px;
+  padding:20px;
+  margin-bottom:20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+header h1 {
+  color:var(--primary);
+  font-size:25px;
+}
+.subtitle {
+  color:var(--muted);
+  font-size:13px;
+  margin-top:6px;
+}
+.version {
+  background:#e5efff;
+  color:var(--primary);
+  padding:10px 15px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+.layout {
+  display:grid;
+  grid-template-columns:340px 1fr;
+  gap:18px;
+  align-items:start;
+}
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  box-shadow:0 3px 12px rgba(0,0,0,.04);
+}
+.card-title {
+  font-size:18px;
+  font-weight:bold;
+  margin-bottom:18px;
+  padding-bottom:12px;
+  border-bottom:1px solid var(--border);
+}
+label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  color:#475569;
+  margin-bottom:6px;
+}
+.form-group {
+  margin-bottom:15px;
+}
+input,select {
+  width:100%;
+  padding:12px;
+  border:1px solid #bdcce0;
+  border-radius:7px;
+  font-size:14px;
+  outline:none;
+  background:white;
+}
+input:focus,select:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 2px #dbeafe;
+}
+.toggle {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5px;
+  background:#eef2f7;
+  padding:5px;
+  border-radius:8px;
+  margin-bottom:18px;
+}
+.toggle button {
+  border:0;
+  padding:12px 5px;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:bold;
+  color:#64748b;
+  background:transparent;
+}
+.toggle button.active {
+  background:var(--primary);
+  color:white;
+}
+.calculate-btn {
+  width:100%;
+  background:var(--primary);
+  color:white;
+  border:0;
+  padding:14px;
+  border-radius:8px;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+  margin-top:5px;
+}
+.calculate-btn:hover {
+  background:#124eb0;
+}
+.kpi-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px;
+  margin-top:18px;
+}
+.kpi {
+  padding:13px;
+  background:#eff6ff;
+  border:1px solid #bfdbfe;
+  border-radius:9px;
+}
+.kpi:last-child {
+  grid-column:span 2;
+}
+.kpi small {
+  display:block;
+  font-weight:bold;
+  color:#475569;
+  font-size:11px;
+  margin-bottom:8px;
+}
+.kpi strong {
+  font-size:19px;
+  color:var(--primary);
+  overflow-wrap:anywhere;
+}
+.kpi.profit {
+  background:#dcfce7;
+  border-color:#bbf7d0;
+}
+.kpi.profit strong {
+  color:var(--green);
+}
+.kpi.loss {
+  background:#fee2e2;
+  border-color:#fecaca;
+}
+.kpi.loss strong {
+  color:var(--red);
+}
+.ledger-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:15px;
+}
+.ledger-title {
+  font-size:20px;
+  font-weight:bold;
+}
+.method-badge {
+  background:#e5efff;
+  color:var(--primary);
+  padding:8px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+.ledger-split {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  border:1px solid var(--border);
+  border-radius:9px;
+  overflow:hidden;
+}
+.dr-side {
+  border-right:2px solid var(--primary);
+}
+.side-header {
+  text-align:center;
+  padding:11px;
+  background:var(--primary);
+  color:white;
+  font-weight:bold;
+  font-size:16px;
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+}
+th {
+  background:#eaf2fc;
+  padding:10px 7px;
+  text-align:left;
+  border:1px solid var(--border);
+  color:#334155;
+}
+td {
+  padding:10px 7px;
+  border:1px solid #e2e8f0;
+  vertical-align:top;
+  overflow-wrap:anywhere;
+}
+.num {
+  text-align:right;
+  white-space:nowrap;
+}
+.total-row td {
+  background:#eaf2fc;
+  font-weight:bold;
+  border-top:2px solid #94a3b8;
+}
+.section-row td {
+  background:#f1f5f9;
+  color:var(--primary);
+  font-weight:bold;
+  text-align:center;
+}
+.empty-row td {
+  height:38px;
+  background:#fff;
+}
+.error {
+  color:var(--red);
+  font-size:12px;
+  margin-top:10px;
+}
+.footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  margin:20px;
+}
+@media(max-width:1000px) {
+  .layout {
+    grid-template-columns:1fr;
+  }
+}
+@media(max-width:650px) {
+  body {
+    padding:8px;
+  }
+  header {
+    padding:14px;
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  header h1 {
+    font-size:20px;
+  }
+  .card {
+    padding:12px;
+  }
+  .ledger-split {
+    grid-template-columns:1fr;
+  }
+  .dr-side {
+    border-right:0;
+    border-bottom:4px solid var(--primary);
+  }
+  .ledger-title {
+    font-size:17px;
+  }
+  table {
+    font-size:11px;
+  }
+  td,th {
+    padding:8px 4px;
+  }
+}
+@media print {
+  body {
+    background:white;
+    padding:0;
+  }
+  .input-card,
+  .calculate-btn,
+  .toggle,
+  .footer {
+    display:none !important;
+  }
+  .layout {
+    display:block;
+  }
+  .card {
+    box-shadow:none;
+    border:0;
+  }
+  .ledger-split {
+    grid-template-columns:1fr 1fr;
+  }
+  header {
+    box-shadow:none;
+  }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div>
+    <h1>Machinery Account Depreciation Calculator</h1>
+    <p class="subtitle">
+      Automatic T-Account Ledger | SLM vs WDV | Financial Year
+    </p>
+  </div>
+  <div class="version">Ledger Generator v2.0</div>
+</header>
+<div class="layout">
+<!-- INPUT SECTION -->
+<div class="card input-card">
+  <div class="card-title">Asset Input Parameters</div>
+  <label>Depreciation Method</label>
+  <div class="toggle">
+    <button id="btnSLM" class="active" onclick="setMethod('SLM')">
+      Straight Line (SLM)
+    </button>
+    <button id="btnWDV" onclick="setMethod('WDV')">
+      Written Down (WDV)
+    </button>
+  </div>
+  <div class="form-group">
+    <label>Financial Year End</label>
+    <select id="fyType">
+      <option value="march">31st March</option>
+      <option value="dec">31st December</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>Purchase Date</label>
+    <input type="date" id="purchaseDate" value="2021-04-01">
+  </div>
+  <div class="form-group">
+    <label>Purchase Price / Cost (₹)</label>
+    <input type="number" id="cost" value="1200000" min="0">
+  </div>
+  <div class="form-group">
+    <label>Depreciation Rate (% p.a.)</label>
+    <input type="number" id="rate" value="10" min="0" max="100" step="0.5">
+  </div>
+  <div class="form-group">
+    <label>Sale Date (Optional)</label>
+    <input type="date" id="saleDate" value="2023-09-30">
+  </div>
+  <div class="form-group">
+    <label>Sale Value / Proceeds (₹)</label>
+    <input type="number" id="saleValue" value="850000" min="0">
+  </div>
+  <button class="calculate-btn" onclick="runCalculation()">
+    ↻ Recalculate Ledger
+  </button>
+  <button class="calculate-btn" onclick="window.print()"
+    style="background:#15803d;margin-top:8px;">
+    Print / Save PDF
+  </button>
+  <div id="error" class="error"></div>
+  <div class="kpi-grid">
+    <div class="kpi">
+      <small>Total Depreciation Charged</small>
+      <strong id="kpiTotalDep">₹0</strong>
+    </div>
+    <div class="kpi">
+      <small>Book Value at Sale</small>
+      <strong id="kpiBookValue">₹0</strong>
+    </div>
+    <div class="kpi" id="plBox">
+      <small id="kpiPlLabel">Profit / Loss on Sale</small>
+      <strong id="kpiPL">₹0</strong>
+    </div>
+  </div>
+</div>
+<!-- LEDGER SECTION -->
+<div class="card">
+  <div class="ledger-header">
+    <div class="ledger-title">Machinery Account (T-Ledger)</div>
+    <div class="method-badge" id="methodBadge">
+      Method: SLM
+    </div>
+  </div>
+  <div class="ledger-split">
+    <div class="dr-side">
+      <div class="side-header">Dr.</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Particulars</th>
+            <th class="num">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="drBody"></tbody>
+      </table>
+    </div>
+    <div>
+      <div class="side-header">Cr.</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Particulars</th>
+            <th class="num">Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="crBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+<div class="footer">
+  Machinery Account Ledger Generator | SLM & WDV
+</div>
+</div>
+<script>
+let selectedMethod = "SLM";
+const $ = id => document.getElementById(id);
+function setMethod(method) {
+  selectedMethod = method;
+  $("btnSLM").classList.toggle("active", method === "SLM");
+  $("btnWDV").classList.toggle("active", method === "WDV");
+  $("methodBadge").textContent =
+    "Method: " + (method === "SLM" ?
+    "Straight Line Method (SLM)" :
+    "Written Down Value Method (WDV)");
+  runCalculation();
+}
+function parseDate(value) {
+  if (!value) return null;
+  const [y,m,d] = value.split("-").map(Number);
+  return new Date(y,m-1,d);
+}
+function formatDate(date) {
+  if (!date) return "";
+  return String(date.getDate()).padStart(2,"0") + "-" +
+    ["Jan","Feb","Mar","Apr","May","Jun",
+     "Jul","Aug","Sep","Oct","Nov","Dec"][date.getMonth()] +
+    "-" + date.getFullYear();
+}
+function formatINR(value) {
+  return Math.round(value).toLocaleString("en-IN");
+}
+function addDays(date, days) {
+  const result = new Date(date);
+  result.setDate(result.getDate()+days);
+  return result;
+}
+function addMonthsInclusive(start,end) {
+  let months =
+    (end.getFullYear()-start.getFullYear())*12 +
+    (end.getMonth()-start.getMonth());
+  if(end.getDate() >= start.getDate()) {
+    months++;
+  }
+  return Math.max(0,Math.min(12,months));
+}
+function getFYEnd(date,type) {
+  let year = date.getFullYear();
+  let end = type === "march"
+    ? new Date(year,2,31)
+    : new Date(year,11,31);
+  if(end < date) {
+    year++;
+    end = type === "march"
+      ? new Date(year,2,31)
+      : new Date(year,11,31);
+  }
+  return end;
+}
+function addRow(rows,date,particulars,amount,total=false) {
+  rows.push({
+    date,
+    particulars,
+    amount,
+    total
+  });
+}
+function createRow(row) {
+  return `
+    <tr class="${row.total ? "total-row" : ""}">
+      <td>${row.date || ""}</td>
+      <td>${row.particulars || ""}</td>
+      <td class="num">
+        ${row.amount === null ? "" : "₹ " + formatINR(row.amount)}
+      </td>
+    </tr>
+  `;
+}
+function addBlock(dr,cr) {
+  const totalDr = dr.reduce(
+    (sum,row) => sum + (row.amount || 0),0
+  );
+  const totalCr = cr.reduce(
+    (sum,row) => sum + (row.amount || 0),0
+  );
+  const total = Math.max(totalDr,totalCr);
+  while(dr.length < cr.length) {
+    dr.push({date:"",particulars:"",amount:null});
+  }
+  while(cr.length < dr.length) {
+    cr.push({date:"",particulars:"",amount:null});
+  }
+  addRow(dr,"","Total",total,true);
+  addRow(cr,"","Total",total,true);
+}
+function runCalculation() {
+  $("error").textContent = "";
+  const purchaseDate = parseDate($("purchaseDate").value);
+  const saleDate = parseDate($("saleDate").value);
+  const cost = Number($("cost").value);
+  const rate = Number($("rate").value)/100;
+  const saleValue = Number($("saleValue").value);
+  const fyType = $("fyType").value;
+  if(!purchaseDate || !Number.isFinite(cost) ||
+     cost <= 0 || !Number.isFinite(rate) ||
+     rate < 0 || rate > 1 ||
+     !Number.isFinite(saleValue) || saleValue < 0) {
+    $("error").textContent = "Please enter valid input values.";
+    return;
+  }
+  if(saleDate && saleDate < purchaseDate) {
+    $("error").textContent =
+      "Sale date cannot be earlier than purchase date.";
+    return;
+  }
+  let bookValue = cost;
+  let totalDep = 0;
+  let drLines = [];
+  let crLines = [];
+  let currentStart = new Date(purchaseDate);
+  let periods = 0;
+  let isSold = false;
+  while(periods < 100) {
+    periods++;
+    const fyEnd = getFYEnd(currentStart,fyType);
+    let periodEnd = new Date(fyEnd);
+    if(saleDate && saleDate <= fyEnd &&
+       saleDate >= currentStart) {
+      periodEnd = new Date(saleDate);
+      isSold = true;
+    }
+    if(saleDate && saleDate < currentStart) {
+      break;
+    }
+    const months = addMonthsInclusive(
+      currentStart,periodEnd
+    );
+    const dr = [];
+    const cr = [];
+    // Opening balance / purchase
+    if(periods === 1) {
+      addRow(
+        dr,
+        formatDate(purchaseDate),
+        "To Bank A/c (Purchase)",
+        cost
+      );
+    } else {
+      addRow(
+        dr,
+        formatDate(currentStart),
+        "To Balance b/d",
+        bookValue
+      );
+    }
+    // Depreciation
+    const base = selectedMethod === "SLM"
+      ? cost
+      : bookValue;
+    let depreciation = Math.round(
+      base * rate * months / 12
+    );
+    depreciation = Math.min(depreciation,bookValue);
+    bookValue = Math.round(bookValue-depreciation);
+    totalDep += depreciation;
+    addRow(
+      cr,
+      formatDate(periodEnd),
+      `By Depreciation A/c (${months} months)`,
+      depreciation
+    );
+    // Sale or closing balance
+    if(isSold) {
+      addRow(
+        cr,
+        formatDate(saleDate),
+        "By Bank A/c (Sale Proceeds)",
+        saleValue
+      );
+      const pl = Math.round(saleValue-bookValue);
+      if(pl >= 0) {
+        addRow(
+          dr,
+          formatDate(saleDate),
+          "To Profit & Loss A/c (Profit on Sale)",
+          pl
+        );
+      } else {
+        addRow(
+          cr,
+          formatDate(saleDate),
+          "By Profit & Loss A/c (Loss on Sale)",
+          Math.abs(pl)
+        );
+      }
+      addBlock(dr,cr);
+      drLines.push(...dr);
+      crLines.push(...cr);
+      break;
+    } else {
+      addRow(
+        cr,
+        formatDate(periodEnd),
+        "By Balance c/d",
+        bookValue
+      );
+      addBlock(dr,cr);
+      drLines.push(...dr);
+      crLines.push(...cr);
+    }
+    currentStart = addDays(periodEnd,1);
+    // Show 3 periods if asset is still in use
+    if(!saleDate && periods >= 3) {
+      break;
+    }
+  }
+  // Show ledger
+  $("drBody").innerHTML =
+    drLines.map(createRow).join("");
+  $("crBody").innerHTML =
+    crLines.map(createRow).join("");
+  // KPI calculations
+  $("kpiTotalDep").textContent =
+    "₹ " + formatINR(totalDep);
+  $("kpiBookValue").textContent =
+    "₹ " + formatINR(bookValue);
+  const plBox = $("plBox");
+  if(saleDate && isSold) {
+    const profitLoss = Math.round(saleValue-bookValue);
+    $("kpiPlLabel").textContent =
+      profitLoss >= 0 ? "Profit on Sale (Gain)" : "Loss on Sale";
+    $("kpiPL").textContent =
+      "₹ " + formatINR(Math.abs(profitLoss));
+    plBox.className =
+      "kpi " + (profitLoss >= 0 ? "profit" : "loss");
+  } else {
+    $("kpiPlLabel").textContent = "Net Status";
+    $("kpiPL").textContent = "Asset in Use";
+    plBox.className = "kpi";
+  }
+}
+// Automatic calculation on input changes
+[
+  "purchaseDate",
+  "cost",
+  "rate",
+  "saleDate",
+  "saleValue",
+  "fyType"
+].forEach(id => {
+  $(id).addEventListener("input",runCalculation);
+  $(id).addEventListener("change",runCalculation);
+});
+// Initial calculation
+runCalculation();
+</script>
+</body>
+</html>
